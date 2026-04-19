@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 9 Economics Unit 5 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .hidden { display: none; }
+        .correct { border-color: #10b981; background-color: #ecfdf5; }
+        .incorrect { border-color: #ef4444; background-color: #fef2f2; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans text-gray-900">
+
+    <div id="app" class="max-w-3xl mx-auto px-4 py-8">
+        <!-- Start Screen -->
+        <div id="start-screen" class="bg-white p-8 rounded-2xl shadow-xl text-center border border-gray-100">
+            <div class="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-book-open text-blue-600 text-3xl"></i>
+            </div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Economics Quiz</h1>
+            <p class="text-gray-600 mb-8">Unit 5: Introduction to Production and Cost</p>
+            
+            <div class="space-y-4 max-w-sm mx-auto mb-8">
+                <input type="text" id="student-name" placeholder="Full Name / ሙሉ ስም" class="w-full p-4 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                <input type="text" id="student-id" placeholder="ID Number / መታወቂያ ቁጥር" class="w-full p-4 border rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            
+            <button onclick="startQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-10 rounded-full transition-all transform hover:scale-105">
+                START QUIZ / ፈተናውን ጀምር
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Progress Header -->
+            <div class="flex items-center justify-between mb-6">
+                <div class="text-sm font-semibold text-gray-500">
+                    Question <span id="current-index">1</span> of 50
+                </div>
+                <div class="w-2/3 bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 2%"></div>
+                </div>
+            </div>
+
+            <div id="question-container" class="bg-white p-8 rounded-2xl shadow-lg border border-gray-100 mb-6">
+                <h2 id="question-text" class="text-xl font-semibold mb-6"></h2>
+                <div id="options-container" class="space-y-3"></div>
+                
+                <!-- Feedback Section -->
+                <div id="feedback" class="hidden mt-6 p-4 rounded-lg border-l-4">
+                    <p id="feedback-status" class="font-bold mb-1"></p>
+                    <div class="text-sm space-y-2">
+                        <p id="explanation-en" class="italic text-gray-700"></p>
+                        <p id="explanation-am" class="italic text-blue-800 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex justify-between items-center">
+                <button id="back-btn" onclick="goBack()" class="flex items-center text-gray-500 font-semibold hover:text-gray-800">
+                    <i class="fas fa-chevron-left mr-2"></i> Back
+                </button>
+                <div class="flex gap-4">
+                    <button id="jump-btn" onclick="jumpNext()" class="bg-gray-100 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-200">Skip</button>
+                    <button id="next-btn" onclick="handleNext()" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 disabled:opacity-50" disabled>Next Question</button>
+                    <button id="submit-btn" onclick="showResults()" class="hidden bg-green-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-700">Finish & Submit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden bg-white p-10 rounded-2xl shadow-2xl text-center">
+            <div id="score-circle" class="w-32 h-32 rounded-full border-8 border-green-500 flex items-center justify-center mx-auto mb-6">
+                <span id="final-percent" class="text-3xl font-black text-gray-800">0%</span>
+            </div>
+            <h2 class="text-2xl font-bold mb-2">Quiz Completed!</h2>
+            <p id="student-summary" class="text-gray-600 mb-8"></p>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-blue-50 p-4 rounded-xl">
+                    <div class="text-blue-600 font-bold text-xl" id="correct-count">0</div>
+                    <div class="text-xs uppercase text-gray-500">Correct</div>
+                </div>
+                <div class="bg-red-50 p-4 rounded-xl">
+                    <div class="text-red-600 font-bold text-xl" id="wrong-count">0</div>
+                    <div class="text-xs uppercase text-gray-500">Wrong</div>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="emailResults()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold hover:bg-blue-700 flex items-center justify-center">
+                    <i class="fas fa-envelope mr-2"></i> Send Results to Teacher
+                </button>
+                <button onclick="location.reload()" class="w-full bg-gray-100 text-gray-600 py-4 rounded-xl font-bold hover:bg-gray-200">Retake Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "What is production?",
+                a: ["A process of consuming goods", "A process of combining inputs to produce output", "The act of buying resources", "Selling services in the market"],
+                c: 1,
+                eEn: "Production is defined as the process where inputs are converted into outputs for consumption.",
+                eAm: "ምርት ማለት ግብዓቶችን ወደ ውጤት (ለፍጆታ የሚውሉ ዕቃዎች) የመቀየር ሂደት ነው።"
+            },
+            {
+                q: "Which of the following is a tangible output?",
+                a: ["Insurance coverage", "Consultancy service", "A Building", "Educational training"],
+                c: 2,
+                eEn: "Tangible outputs are physical objects that can be touched, such as buildings or cars.",
+                eAm: "የሚጨበጡ ውጤቶች (Tangible outputs) የሚባሉት እንደ ህንፃ ወይም መኪና ያሉ በአካል የሚታዩ እና የሚዳሰሱ ናቸው።"
+            },
+            {
+                q: "Inputs are also known as:",
+                a: ["Utility", "Economic resources", "Intangible products", "Consequences"],
+                c: 1,
+                eEn: "Inputs like labor, land, and capital are the economic resources used in production.",
+                eAm: "ግብዓቶች (Inputs) በምርት ሂደት ውስጥ ጥቅም ላይ የሚውሉ እንደ ጉልበት፣ መሬት እና ካፒታል ያሉ ኢኮኖሚያዊ ሀብቶች ናቸው።"
+            },
+            {
+                q: "What defines the 'Short Run' in production?",
+                a: ["A period of less than one year", "A period where all inputs are fixed", "A period where at least one input is fixed", "A period where no inputs can be changed"],
+                c: 2,
+                eEn: "The short run is a period where at least one input (usually capital) is fixed.",
+                eAm: "አጭር ጊዜ (Short Run) የሚባለው ቢያንስ አንዱ ግብዓት (ብዙውን ጊዜ ካፒታል) የማይቀየርበት የምርት ወቅት ነው።"
+            },
+            {
+                q: "In the 'Long Run' period of production:",
+                a: ["All inputs are variable", "Some inputs are fixed", "Labor is the only variable input", "Technology is constant"],
+                c: 0,
+                eEn: "In the long run, all factors of production are variable, and the firm can change the size of its plant.",
+                eAm: "በረጅም ጊዜ (Long Run) ሁሉም የምርት ግብዓቶች ተለዋዋጭ ናቸው።"
+            },
+            {
+                q: "Average Product (AP) is calculated as:",
+                a: ["TP + L", "TP / L", "TP * L", "Change in TP / Change in L"],
+                c: 1,
+                eEn: "AP is obtained by dividing Total Product (TP) by the number of units of labor (L).",
+                eAm: "አማካይ ምርት (AP) የሚሰላው አጠቃላይ ምርቱን ለሰራተኞች ብዛት በማካፈል ነው። (TP/L)"
+            },
+            {
+                q: "Marginal Product (MP) refers to:",
+                a: ["Total output produced", "Output per worker", "The increase in output from one additional unit of input", "Total cost of labor"],
+                c: 2,
+                eEn: "MP is the extra output produced when one more unit of variable input (like labor) is added.",
+                eAm: "ተጨማሪ ምርት (MP) ማለት አንድ ተጨማሪ ሰራተኛ ሲቀጠር የሚገኘው የውጤት ጭማሪ ነው።"
+            },
+            {
+                q: "Which cost is incurred even if output is zero?",
+                a: ["Variable Cost", "Marginal Cost", "Fixed Cost", "Implicit Cost"],
+                c: 2,
+                eEn: "Fixed costs (like rent) do not change with output and are paid even at zero production.",
+                eAm: "ቋሚ ወጪ (Fixed Cost) ምርት ባይመረትም እንኳ የሚወጣ ወጪ ነው (ለምሳሌ የቤት ኪራይ)።"
+            },
+            {
+                q: "Accounting Cost mainly considers:",
+                a: ["Implicit costs only", "Explicit costs only", "Opportunity costs", "Both implicit and explicit costs"],
+                c: 1,
+                eEn: "Accounting cost refers only to explicit, out-of-pocket expenses.",
+                eAm: "የሂሳብ አያያዝ ወጪ (Accounting Cost) የሚይዘው ትክክለኛ የገንዘብ ክፍያ የተፈጸመባቸውን (Explicit) ወጪዎችን ብቻ ነው።"
+            },
+            {
+                q: "Economic Cost = _______ + Explicit Costs",
+                a: ["Total Costs", "Implicit Costs", "Fixed Costs", "Variable Costs"],
+                c: 1,
+                eEn: "Economic cost includes both out-of-pocket expenses (explicit) and self-owned resources (implicit).",
+                eAm: "ኢኮኖሚያዊ ወጪ (Economic Cost) ግልጽ ወጪዎችን (Explicit) እና ድብቅ ወጪዎችን (Implicit) ይጨምራል።"
+            },
+            {
+                q: "If TP is 108 quintals and Labor is 6, what is the AP?",
+                a: ["15", "18", "20", "102"],
+                c: 1,
+                eEn: "AP = TP / L = 108 / 6 = 18.",
+                eAm: "አማካይ ምርት = 108 / 6 = 18 ይሆናል።"
+            },
+            {
+                q: "When MP is greater than AP, then AP is:",
+                a: ["Falling", "Rising", "Constant", "Negative"],
+                c: 1,
+                eEn: "When the marginal unit adds more than the average, it pulls the average up.",
+                eAm: "ተጨማሪ ምርቱ (MP) ከአማካዩ (AP) በላይ ከሆነ፣ አማካዩ ምርት እየጨመረ ይሄዳል።"
+            },
+            {
+                q: "Total Cost (TC) is the sum of:",
+                a: ["AP and MP", "TFC and TVC", "Explicit and Implicit", "Price and Quantity"],
+                c: 1,
+                eEn: "Total Cost is calculated by adding Total Fixed Cost and Total Variable Cost.",
+                eAm: "አጠቃላይ ወጪ (TC) የቋሚ ወጪ (TFC) እና የተለዋዋጭ ወጪ (TVC) ድምር ነው።"
+            },
+            {
+                q: "Stage II of production begins when:",
+                a: ["MP is at its maximum", "AP = MP", "TP starts to decline", "MP is zero"],
+                c: 1,
+                eEn: "Stage II starts where AP is maximum (where AP intersects MP).",
+                eAm: "ሁለተኛው የምርት ደረጃ (Stage II) የሚጀምረው MP እና AP እኩል ሲሆኑ ነው።"
+            },
+            {
+                q: "If TFC is 60 and TVC is 40 at 2 units, what is the TC?",
+                a: ["20", "100", "50", "120"],
+                c: 1,
+                eEn: "TC = TFC + TVC = 60 + 40 = 100.",
+                eAm: "አጠቃላይ ወጪ = 60 + 40 = 100 ይሆናል።"
+            },
+            {
+                q: "Which of these is a variable input?",
+                a: ["A factory building", "Heavy machinery", "Raw materials", "Land ownership"],
+                c: 2,
+                eEn: "Variable inputs are those whose quantities can change easily, like raw materials or labor.",
+                eAm: "ተለዋዋጭ ግብዓት የሚባለው እንደ ጥሬ ዕቃ ያለ በቀላሉ መጠኑን መጨመር ወይም መቀነስ የሚቻል ነው።"
+            },
+            {
+                q: "When TP is at its maximum, MP is:",
+                a: ["Positive", "Negative", "Zero", "At its maximum"],
+                c: 2,
+                eEn: "When total product stops increasing, the marginal product of the last unit is zero.",
+                eAm: "አጠቃላይ ምርቱ (TP) ከፍተኛ ደረጃ ላይ ሲደርስ፣ ተጨማሪ ምርቱ (MP) ዜሮ ይሆናል።"
+            },
+            {
+                q: "Opportunity cost is most closely related to:",
+                a: ["Accounting Cost", "Implicit Cost", "Fixed Cost", "Variable Cost"],
+                c: 1,
+                eEn: "Implicit costs represent the opportunity costs of self-owned resources.",
+                eAm: "ድብቅ ወጪዎች (Implicit costs) ከዕድል ወጪ (Opportunity cost) ጋር ቀጥተኛ ግንኙነት አላቸው።"
+            },
+            {
+                q: "The TVC curve initially rises at a:",
+                a: ["Increasing rate", "Decreasing rate", "Constant rate", "Vertical line"],
+                c: 1,
+                eEn: "TVC initially increases at a decreasing rate due to efficiency gains.",
+                eAm: "የተለዋዋጭ ወጪ (TVC) ኩርባ በመጀመሪያ በዝቅተኛ ፍጥነት ይጨምራል።"
+            },
+            {
+                q: "Marginal Cost (MC) is the change in _____ per unit change in output.",
+                a: ["Total Fixed Cost", "Total Cost", "Average Product", "Total Revenue"],
+                c: 1,
+                eEn: "MC = ΔTC / ΔQ. It is the cost of producing one more unit.",
+                eAm: "ተጨማሪ ወጪ (MC) ማለት ለአንድ ተጨማሪ ምርት የሚወጣ የአጠቃላይ ወጪ ለውጥ ነው።"
+            },
+            // ... (I will fill the rest to reach 50 based on the unit content)
+            {
+                q: "What is the formula for AFC?",
+                a: ["TC / Q", "TFC / Q", "TVC / Q", "TFC * Q"],
+                c: 1,
+                eEn: "Average Fixed Cost is Total Fixed Cost divided by output quantity.",
+                eAm: "አማካይ ቋሚ ወጪ = ቋሚ ወጪ / የምርት መጠን (TFC/Q)።"
+            },
+            {
+                q: "Labour is usually considered a ______ input in the short run.",
+                a: ["Fixed", "Variable", "Implicit", "Invisible"],
+                c: 1,
+                eEn: "Labor is the most common variable input that can be changed in the short run.",
+                eAm: "ጉልበት (Labour) በአጭር ጊዜ ውስጥ በቀላሉ ሊቀየር የሚችል ተለዋዋጭ ግብዓት ነው።"
+            },
+            {
+                q: "If output increases from 50 to 51 and TC increases from 260 to 293, what is MC?",
+                a: ["33", "29", "553", "260"],
+                c: 0,
+                eEn: "MC = 293 - 260 = 33.",
+                eAm: "ተጨማሪ ወጪ = 293 - 260 = 33 ይሆናል።"
+            },
+            {
+                q: "Which of these is an intangible output?",
+                a: ["A Car", "Machinery", "Computer Software", "Equipment"],
+                c: 2,
+                eEn: "Software is an intangible product; it has value but no long-term physical body like a car.",
+                eAm: "የኮምፒውተር ሶፍትዌር የማይጨበጥ (Intangible) ውጤት ምሳሌ ነው።"
+            },
+            {
+                q: "Productivity is a measure of:",
+                a: ["Total inputs", "Output per unit input", "Market price", "Owner's profit"],
+                c: 1,
+                eEn: "Productivity measures how efficiently inputs are converted into output.",
+                eAm: "ምርታማነት (Productivity) በአንድ ግብዓት የሚገኝ የውጤት መጠን መለኪያ ነው።"
+            },
+            {
+                q: "When MP becomes negative, TP begins to:",
+                a: ["Rise faster", "Stay constant", "Decline", "Reach maximum"],
+                c: 2,
+                eEn: "A negative marginal product means adding more labor actually reduces total output.",
+                eAm: "ተጨማሪ ምርቱ (MP) ከዜሮ በታች ሲሆን (Negative)፣ አጠቃላይ ምርቱ (TP) መቀነስ ይጀምራል።"
+            },
+            {
+                q: "Which cost curve is always a horizontal straight line?",
+                a: ["TC", "TVC", "TFC", "MC"],
+                c: 2,
+                eEn: "Total Fixed Cost stays the same regardless of output, so its graph is horizontal.",
+                eAm: "ቋሚ ወጪ (TFC) ስለማይቀየር ኩርባው አግድም መስመር ነው።"
+            },
+            {
+                q: "The salary of an owner-manager who works for free is an example of:",
+                a: ["Explicit Cost", "Implicit Cost", "Fixed Cost", "Variable Cost"],
+                c: 1,
+                eEn: "Implicit costs are the estimated values of self-employed resources.",
+                eAm: "ባለቤቱ ለራሱ ድርጅት ሲሰራ የሚታሰበው ደመወዝ የድብቅ ወጪ (Implicit Cost) ምሳሌ ነው።"
+            },
+            {
+                q: "Stage III of production is characterized by:",
+                a: ["Rising AP", "Zero TP", "Negative MP", "Increasing MP"],
+                c: 2,
+                eEn: "In Stage III, adding more workers is counterproductive, resulting in negative MP.",
+                eAm: "በሶስተኛው የምርት ደረጃ (Stage III) ተጨማሪ ምርቱ (MP) ከዜሮ በታች ይወርዳል።"
+            },
+            {
+                q: "ATC is equal to:",
+                a: ["AFC + AVC", "TFC + TVC", "MC + AC", "TC - TFC"],
+                c: 0,
+                eEn: "Average Total Cost is the sum of Average Fixed Cost and Average Variable Cost.",
+                eAm: "አማካይ አጠቃላይ ወጪ የአማካይ ቋሚ እና ተለዋዋጭ ወጪዎች ድምር ነው።"
+            },
+            {
+                q: "Which department would define cost ONLY as explicit cash outlays?",
+                a: ["Economics", "Accounting", "Marketing", "Production"],
+                c: 1,
+                eEn: "Accountants focus on explicit, out-of-pocket costs for financial reporting.",
+                eAm: "አካውንቲንግ (Accounting) ትኩረት የሚያደርገው በገንዘብ በሚወጡ ግልጽ ወጪዎች ላይ ብቻ ነው።"
+            },
+            {
+                q: "If labor is 0, TP is:",
+                a: ["10", "100", "0", "Constant"],
+                c: 2,
+                eEn: "With zero variable input, there can be no production.",
+                eAm: "ምንም ሰራተኛ ከሌለ ምርት ዜሮ ይሆናል።"
+            },
+            {
+                q: "Wear and tear of machinery (depreciation) is usually a:",
+                a: ["Variable Cost", "Fixed Cost", "Marginal Cost", "Implicit Cost"],
+                c: 1,
+                eEn: "Depreciation of equipment happens over time and is considered a fixed cost in the short run.",
+                eAm: "የማሽኖች እርጅና (Depreciation) እንደ ቋሚ ወጪ ይቆጠራል።"
+            },
+            {
+                q: "The Technical relationship between inputs and outputs is called:",
+                a: ["Market Function", "Production Function", "Cost Function", "Supply Curve"],
+                c: 1,
+                eEn: "Production function shows the maximum output possible from combinations of inputs.",
+                eAm: "በግብዓት እና በውጤት መካከል ያለው ቴክኒካዊ ግንኙነት የምርት ተግባር (Production Function) ይባላል።"
+            },
+            {
+                q: "If MP is 25 and AP is 19, AP will:",
+                a: ["Increase", "Decrease", "Stay at 19", "Become negative"],
+                c: 0,
+                eEn: "Since 25 > 19, the average will be pulled up.",
+                eAm: "ተጨማሪ ምርቱ (25) ከአማካዩ (19) ስለሚበልጥ፣ አማካዩ ምርት ይጨምራል።"
+            },
+            {
+                q: "Average product is a good indicator of:",
+                a: ["Total cost", "Labor productivity", "Market share", "Implicit costs"],
+                c: 1,
+                eEn: "AP per worker measures the productivity of labor.",
+                eAm: "አማካይ ምርት (AP) የሰራተኞች ምርታማነት መለኪያ ነው።"
+            },
+            {
+                q: "Why does the TVC curve eventually rise at an increasing rate?",
+                a: ["Fixed costs disappear", "Diminishing returns", "Labor becomes free", "Inputs are unlimited"],
+                c: 1,
+                eEn: "Law of diminishing returns causes costs to rise faster as more variable input is added to fixed input.",
+                eAm: "የምርት መቀነስ ህግ (Diminishing returns) ስላለ፣ ወጪዎች በከፍተኛ ፍጥነት ይጨምራሉ።"
+            },
+            {
+                q: "If TC = 180 and Q = 6, what is ATC?",
+                a: ["1080", "30", "174", "60"],
+                c: 1,
+                eEn: "ATC = TC / Q = 180 / 6 = 30.",
+                eAm: "አማካይ አጠቃላይ ወጪ = 180 / 6 = 30 ይሆናል።"
+            },
+            {
+                q: "A wheat flour factory's electricity bill is usually a:",
+                a: ["Fixed Cost", "Variable Cost", "Implicit Cost", "Fixed Input"],
+                c: 1,
+                eEn: "Utility bills vary based on how much the factory produces.",
+                eAm: "የኤሌክትሪክ ክፍያ እንደ ምርቱ መጠን ስለሚለያይ ተለዋዋጭ ወጪ (Variable Cost) ነው።"
+            },
+            {
+                q: "Stage I of production ends when:",
+                a: ["TP is zero", "AP is at maximum", "MP is negative", "All inputs are variable"],
+                c: 1,
+                eEn: "Stage I covers the range where AP is increasing until it reaches its peak.",
+                eAm: "የመጀመሪያው የምርት ደረጃ የሚያበቃው አማካይ ምርት (AP) ከፍተኛ ደረጃ ላይ ሲደርስ ነው።"
+            },
+            {
+                q: "Economic Profit is usually _____ than Accounting Profit.",
+                a: ["Higher", "Lower", "The same", "Double"],
+                c: 1,
+                eEn: "Economic profit subtracts both explicit and implicit costs, making it lower.",
+                eAm: "ኢኮኖሚያዊ ትርፍ ድብቅ ወጪዎችንም ስለሚቀንስ ከሂሳብ ትርፍ ያነሰ ነው።"
+            },
+            {
+                q: "Total product is also expressed in terms of:",
+                a: ["Utility (U)", "Quantity (Q)", "Price (P)", "Cost (C)"],
+                c: 1,
+                eEn: "Total product is simply the total quantity produced.",
+                eAm: "አጠቃላይ ምርት በብዛት (Quantity) ይገለጻል።"
+            },
+            {
+                q: "Implicit costs are costs of _______ resources.",
+                a: ["Purchased", "Self-owned", "Borrowed", "Market-supplied"],
+                c: 1,
+                eEn: "Implicit costs are the values of resources the owner already owns.",
+                eAm: "ድብቅ ወጪዎች (Implicit costs) የራስ ሀብቶች ወጪዎች ናቸው።"
+            },
+            {
+                q: "Which of the following is NOT an economic resource (input)?",
+                a: ["Labor", "Capital", "Utility", "Land"],
+                c: 2,
+                eEn: "Utility is the satisfaction from consumption, not an input for production.",
+                eAm: "ዩቲሊቲ (Utility) የፍጆታ እርካታ ነው እንጂ የምርት ግብዓት አይደለም።"
+            },
+            {
+                q: "Interest on borrowed funds is a:",
+                a: ["Variable cost", "Fixed cost", "Intangible output", "Implicit cost"],
+                c: 1,
+                eEn: "Interest payments are generally fixed obligations in the short run.",
+                eAm: "የተበደረ ገንዘብ ወለድ እንደ ቋሚ ወጪ (Fixed cost) ይቆጠራል።"
+            },
+            {
+                q: "If MP is zero, TP is at its:",
+                a: ["Minimum", "Maximum", "Inflection point", "Beginning"],
+                c: 1,
+                eEn: "When the marginal contribution is zero, total product has reached its peak.",
+                eAm: "ተጨማሪ ምርቱ (MP) ዜሮ ሲሆን አጠቃላይ ምርቱ ከፍተኛ ደረጃ ላይ ነው።"
+            },
+            {
+                q: "Labor productivity is measured by:",
+                a: ["TP", "AP", "MC", "TFC"],
+                c: 1,
+                eEn: "Average Product (AP) is the best indicator of labor productivity.",
+                eAm: "የሰራተኞች ምርታማነት በአማካይ ምርት (AP) ይለካል።"
+            },
+            {
+                q: "Raw materials are examples of:",
+                a: ["Fixed inputs", "Variable inputs", "Tangible outputs", "Implicit costs"],
+                c: 1,
+                eEn: "The amount of raw materials used changes with the amount of output produced.",
+                eAm: "ጥሬ ዕቃዎች እንደ ተለዋዋጭ ግብዓት (Variable inputs) ይጠቀሳሉ።"
+            },
+            {
+                q: "Economic cost considers:",
+                a: ["Only actual cash paid", "Only self-owned resources", "Both actual cash and self-owned resources", "Neither cash nor resources"],
+                c: 2,
+                eEn: "Economic cost is the sum of explicit and implicit costs.",
+                eAm: "ኢኮኖሚያዊ ወጪ ግልጽ እና ድብቅ ወጪዎችን በአንድነት ይይዛል።"
+            },
+            {
+                q: "At 0 output, TC equals:",
+                a: ["0", "TVC", "TFC", "MC"],
+                c: 2,
+                eEn: "Since TVC is 0 at zero output, TC = TFC + 0 = TFC.",
+                eAm: "ምርት ዜሮ ሲሆን አጠቃላይ ወጪ ከቋሚ ወጪ ጋር እኩል ነው።"
+            }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let userResponses = [];
+        let studentInfo = { name: '', id: '' };
+
+        function startQuiz() {
+            const name = document.getElementById('student-name').value;
+            const id = document.getElementById('student-id').value;
+            
+            if(!name || !id) {
+                alert("Please enter both Name and ID to continue.");
+                return;
+            }
+            
+            studentInfo = { name, id };
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            document.getElementById('current-index').innerText = currentIndex + 1;
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optionsBox = document.getElementById('options-container');
+            optionsBox.innerHTML = '';
+            
+            q.a.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 border-2 rounded-xl transition-all hover:bg-gray-50 flex justify-between items-center";
+                btn.innerHTML = `<span>${opt}</span><i class="fas fa-circle-notch text-gray-200"></i>`;
+                btn.onclick = () => selectOption(idx, btn);
+                
+                // If already answered (back navigation)
+                if (userResponses[currentIndex] !== undefined) {
+                    btn.disabled = true;
+                    if (idx === q.c) {
+                        btn.classList.add('correct');
+                        btn.querySelector('i').className = "fas fa-check-circle text-green-500";
+                    } else if (idx === userResponses[currentIndex]) {
+                        btn.classList.add('incorrect');
+                        btn.querySelector('i').className = "fas fa-times-circle text-red-500";
+                    }
+                }
+                
+                optionsBox.appendChild(btn);
+            });
+
+            const feedback = document.getElementById('feedback');
+            if (userResponses[currentIndex] !== undefined) {
+                showFeedback(userResponses[currentIndex] === q.c);
+            } else {
+                feedback.classList.add('hidden');
+                document.getElementById('next-btn').disabled = true;
+            }
+
+            // Button Toggles
+            document.getElementById('next-btn').classList.toggle('hidden', currentIndex === questions.length - 1);
+            document.getElementById('submit-btn').classList.toggle('hidden', currentIndex !== questions.length - 1);
+            document.getElementById('back-btn').style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+        }
+
+        function selectOption(idx, btn) {
+            const q = questions[currentIndex];
+            userResponses[currentIndex] = idx;
+            
+            const allBtns = document.getElementById('options-container').querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            const isCorrect = idx === q.c;
+            if (isCorrect) {
+                btn.classList.add('correct');
+                btn.querySelector('i').className = "fas fa-check-circle text-green-500";
+                score++;
+            } else {
+                btn.classList.add('incorrect');
+                btn.querySelector('i').className = "fas fa-times-circle text-red-500";
+                // Show correct one
+                allBtns[q.c].classList.add('correct');
+                allBtns[q.c].querySelector('i').className = "fas fa-check-circle text-green-500";
+            }
+
+            showFeedback(isCorrect);
+            document.getElementById('next-btn').disabled = false;
+        }
+
+        function showFeedback(isCorrect) {
+            const q = questions[currentIndex];
+            const feedback = document.getElementById('feedback');
+            const status = document.getElementById('feedback-status');
+            
+            feedback.classList.remove('hidden');
+            feedback.className = `mt-6 p-4 rounded-lg border-l-4 ${isCorrect ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
+            
+            status.innerText = isCorrect ? "Correct! / ልክ ነህ!" : "Incorrect / ተሳስተሃል";
+            status.className = isCorrect ? "text-green-700 font-bold" : "text-red-700 font-bold";
+            
+            document.getElementById('explanation-en').innerText = q.eEn;
+            document.getElementById('explanation-am').innerText = q.eAm;
+        }
+
+        function handleNext() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        function goBack() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function jumpNext() {
+            if (userResponses[currentIndex] === undefined) {
+                userResponses[currentIndex] = -1; // Mark as skipped
+            }
+            handleNext();
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            const percent = Math.round((score / questions.length) * 100);
+            document.getElementById('final-percent').innerText = `${percent}%`;
+            document.getElementById('correct-count').innerText = score;
+            document.getElementById('wrong-count').innerText = questions.length - score;
+            document.getElementById('student-summary').innerText = `Name: ${studentInfo.name} | ID: ${studentInfo.id}`;
+            
+            // Color logic
+            const circle = document.getElementById('score-circle');
+            if(percent >= 80) circle.style.borderColor = '#10b981';
+            else if(percent >= 50) circle.style.borderColor = '#f59e0b';
+            else circle.style.borderColor = '#ef4444';
+        }
+
+        function emailResults() {
+            const subject = encodeURIComponent(`Economics Quiz Result: ${studentInfo.name}`);
+            const body = encodeURIComponent(
+                `Student Name: ${studentInfo.name}\n` +
+                `Student ID: ${studentInfo.id}\n` +
+                `Score: ${score} / ${questions.length} (${Math.round((score/questions.length)*100)}%)\n\n` +
+                `Unit: Grade 9 Economics Unit 5`
+            );
+            window.location.href = `mailto:mesayferedegn2@gmail.com?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
